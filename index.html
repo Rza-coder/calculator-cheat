@@ -1,117 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b86b35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Шпаргалка" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23b86b35'/%3E%3Ctext x='64' y='82' font-size='64' text-anchor='middle' fill='%23f5efe6' font-family='sans-serif'%3E%E2%88%9A%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%9A%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D1%88%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B0%22%2C%22short_name%22%3A%22%D0%A8%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B0%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5efe6%22%2C%22theme_color%22%3A%22%23b86b35%22%7D" />
+  <title>Калькулятор-шпаргалка</title>
+  <style>
     :root {
-      --bg: #f6efe6;
-      --card: #fffaf3;
-      --ink: #2b2118;
-      --muted: #6e5d4f;
-      --accent: #e06d2b;
-      --accent-soft: #f7dfd0;
-      --border: #e5d5c5;
+      --bg: #efe7dc;
+      --surface: #f7f3ed;
+      --surface-2: #e5dcd0;
+      --ink: #231f1c;
+      --muted: #675d54;
+      --brown: #5c4636;
+      --accent: #b86b35;
+      --accent-soft: #d9a782;
+      --border: #cfc2b2;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-weight: 500; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding: 12px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 500;
+      line-height: 1.45;
     }
-    .app {
-      max-width: 540px;
-      margin: 0 auto;
-      background: var(--card);
+    h1, h2, h3, strong, button, select, label { font-weight: 600; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px;
+      background: rgba(247, 243, 237, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn, .pill-btn {
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(43, 33, 24, 0.06);
-    }
-    .top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    #title { font-size: 20px; line-height: 1.2; }
-    .langs {
-      display: inline-flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .langs button, .tabs button, .actions button {
-      border: 1px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--ink);
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .langs button.active, .tabs button.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    .circle-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+    .pill-btn { padding: 8px 13px; font-size: 14px; }
+    .icon-btn:hover, .pill-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+    .subject-select {
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
     }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+    .container { max-width: 780px; margin: 0 auto; padding: 14px 12px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .display-box {
+      width: 100%; min-height: 58px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 20px;
+      word-break: break-word;
       margin-bottom: 10px;
     }
-    .fields {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
+    .result-line { color: var(--accent); font-size: 15px; margin-bottom: 10px; min-height: 22px; }
+    .keypad {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
     }
-    .actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
+    .key {
+      padding: 12px 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 15px;
+      cursor: pointer;
     }
-    select, input {
-      width: 100%;
+    .key.accent { background: var(--accent); color: #fffaf5; border-color: var(--accent); }
+    .key.brown { background: var(--brown); color: #f7f3ed; border-color: var(--brown); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    input, select.field {
+      flex: 1 1 130px;
       padding: 10px 12px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #fffdfb;
       color: var(--ink);
-      font-size: 15px;
+      font-size: 14px;
     }
-    #formulaSelect { margin-bottom: 8px; }
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 3px;
+    .lang-menu {
+      position: fixed; top: 60px; right: 12px; z-index: 40;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 6px; display: none; flex-direction: column; gap: 4px; min-width: 175px;
+      box-shadow: 0 10px 24px rgba(35, 31, 28, 0.14);
     }
-    .result {
-      background: var(--accent-soft);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin: 10px 0;
-      font-size: 16px;
-      font-weight: 700;
-      word-break: break-word;
+    .lang-menu.open { display: flex; }
+    .lang-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; border: 0; background: transparent;
+      color: var(--ink); text-align: left; cursor: pointer; font-size: 14px;
     }
-    .formula-box {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 8px;
+    .lang-item:hover { background: var(--surface-2); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(35, 31, 28, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
-    .stars button {
-      background: none;
-      border: none;
-      font-size: 22px;
-      cursor: pointer;
-      padding: 0 2px;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px;
     }
-    .history {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 13px;
+    .stars { display: flex; gap: 6px; margin: 8px 0 12px; }
+    .star-btn {
+      font-size: 24px; border: 1px solid var(--border); background: var(--bg);
+      border-radius: 12px; padding: 4px 10px; cursor: pointer; color: var(--muted);
     }
-    .history-item { padding: 4px 0; color: var(--muted); }
+    .star-btn.active { color: var(--accent); border-color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--ink); font-size: 13px; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .history-item { padding: 8px 10px; border-radius: 12px; background: var(--bg); margin-bottom: 6px; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="icon-btn circle-btn" id="ratingBtn" title="Оценка">★</button>
+      <select id="subjectSelect" class="subject-select"></select>
+    </div>
+    <div class="top-right">
+      <button type="button" class="icon-btn circle-btn" id="langBtn" title="Язык">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.5" ry="9.5" />
+          <line x1="2.5" y1="12" x2="21.5" y2="12" />
+          <path d="M5 6.8c4.2 1.2 9.8 1.2 14 0" />
+          <path d="M5 17.2c4.2-1.2 9.8-1.2 14 0" />
+        </svg>
+      </button>
+      <button type="button" class="pill-btn" id="historyBtn"></button>
+    </div>
+  </header>
+
+  <div class="lang-menu" id="langMenu">
+    <button type="button" class="lang-item" data-lang="ru">🇷🇺 Русский</button>
+    <button type="button" class="lang-item" data-lang="en">🇺🇸 English</button>
+    <button type="button" class="lang-item" data-lang="hy">🇦🇲 Հայերեն</button>
+  </div>
+
+  <main class="container">
+    <section class="card">
+      <div class="display-box" id="exprBox"></div>
+      <div class="result-line" id="resultBox"></div>
+      <div class="keypad" id="keypad"></div>
+      <div class="row">
+        <button type="button" class="pill-btn" id="formulasToggleBtn"></button>
+        <button type="button" class="pill-btn" id="installBtn"></button>
+      </div>
+    </section>
+
+    <section class="card" id="formulaCard" hidden>
+      <h3 id="formulaTitle" style="margin:0 0 10px;"></h3>
+      <select id="formulaSelect" class="field" style="width:100%; margin-bottom:10px;"></select>
+      <div id="formulaInputs" class="row"></div>
+      <div class="row">
+        <button type="button" class="pill-btn" id="calcFormulaBtn" style="background:var(--accent);color:#fff;border-color:var(--accent);"></button>
+      </div>
+      <div class="result-line" id="formulaResult" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="historyTitle" style="margin:0;"></h3>
+        <button type="button" class="pill-btn" id="closeHistory">✕</button>
+      </div>
+      <div id="historyList"></div>
+      <button type="button" class="pill-btn" id="clearHistory" style="margin-top:8px;"></button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ratingModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 id="ratingTitle" style="margin:0;"></h3>
+        <button type="button" class="pill-btn" id="closeRating">✕</button>
+      </div>
+      <div class="stars" id="starsBox"></div>
+      <div class="muted" id="flawsLabel"></div>
+      <div class="chips" id="flawsBox"></div>
+      <textarea id="commentInput" rows="3" style="width:100%;border-radius:14px;border:1px solid var(--border);padding:10px;background:#fffdfb;"></textarea>
+      <div class="row">
+        <button type="button" class="pill-btn" id="saveRatingBtn" style="background:var(--accent);color:#fff;border-color:var(--accent);"></button>
+        <button type="button" class="pill-btn" id="toggleStatsBtn"></button>
+      </div>
+      <div id="statsBox" style="margin-top:12px;" hidden></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 id="installTitle" style="margin:0;"></h3>
+        <button type="button" class="pill-btn" id="closeInstall">✕</button>
+      </div>
+      <p id="installIos" class="muted"></p>
+      <p id="installAndroid" class="muted"></p>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      ru: {
+        subjects: { algebra: "Алгебра", geometry: "Геометрия", chemistry: "Химия", physics: "Физика" },
+        history: "История", formulas: "Формулы", install: "На экран", calc: "Рассчитать",
+        historyTitle: "История расчётов", clearHistory: "Очистить историю",
+        ratingTitle: "Оценить сайт", flawsLabel: "Что улучшить (недостатки):",
+        flaws: ["Мало формул", "Мелкие кнопки", "Перевод", "Дизайн", "Неудобно на телефоне"],
+        commentPlaceholder: "Комментарий...", saveRating: "Отправить", statsBtn: "Статистика (локально)",
+        installTitle: "Как закрепить на экране",
+        installIos: "iPhone (Safari): нажмите «Поделиться» → «На экран «Домой».",
+        installAndroid: "Android (Chrome): меню ⋮ → «Добавить на главный экран».",
+        visits: "Посещений в этом браузере", avg: "Средняя оценка", err: "Ошибка ввода или деление на 0",
+        formulaList: {
+          quad: { name: "Квадратное уравнение (D)", fields: ["a", "b", "c"], calc: (v) => {
+            const d = v[1]*v[1] - 4*v[0]*v[2];
+            if (d < 0) return `D = ${d}, корней нет`;
+            const x1 = (-v[1] + Math.sqrt(d)) / (2*v[0]);
+            const x2 = (-v[1] - Math.sqrt(d)) / (2*v[0]);
+            return `D = ${d}; x₁ = ${r(x1)}, x₂ = ${r(x2)}`;
+          }},
+          sqArea: { name: "Площадь квадрата (a²)", fields: ["a"], calc: (v) => `S = ${r(v[0]**2)}` },
+          rectArea: { name: "Площадь прямоугольника (a·b)", fields: ["a", "b"], calc: (v) => `S = ${r(v[0]*v[1])}` },
+          circleArea: { name: "Площадь круга (πr²)", fields: ["r"], calc: (v) => `S = ${r(Math.PI * v[0]**2)}` },
+          heron: { name: "Площадь треугольника — Герон (a, b, c)", fields: ["a", "b", "c"], calc: (v) => {
+            const p = (v[0]+v[1]+v[2])/2;
+            const s = Math.sqrt(p*(p-v[0])*(p-v[1])*(p-v[2]));
+            return Number.isNaN(s) ? "Невозможный треугольник" : `S = ${r(s)}`;
+          }},
+          triHeightArea: { name: "Площадь треугольника (½·a·h)", fields: ["a", "h"], calc: (v) => `S = ${r(0.5*v[0]*v[1])}` },
+          trapArea: { name: "Площадь трапеции ((a+b)/2·h)", fields: ["a", "b", "h"], calc: (v) => `S = ${r(((v[0]+v[1])/2)*v[2])}` },
+          pyth: { name: "Теорема Пифагора (c = √(a²+b²))", fields: ["a", "b"], calc: (v) => `c = ${r(Math.hypot(v[0], v[1]))}` },
+          mol: { name: "Количество вещества (n = m / M)", fields: ["m", "M"], calc: (v) => v[1] ? `n = ${r(v[0]/v[1])} моль` : "M ≠ 0" },
+          massFromN: { name: "Масса по молям (m = n · M)", fields: ["n", "M"], calc: (v) => `m = ${r(v[0]*v[1])} г` },
+          weight: { name: "Вес тела (P = m · g, g=9.81)", fields: ["m_kg"], calc: (v) => `P = ${r(v[0]*9.81)} Н` },
+          massConvert: { name: "Перевод массы в кг (г → кг)", fields: ["g"], calc: (v) => `${r(v[0]/1000)} кг | ${r(v[0]/1000000)} т` },
+          ohm: { name: "Закон Ома (U = I · R)", fields: ["I", "R"], calc: (v) => `U = ${r(v[0]*v[1])} В` }
+        }
+      },
+      en: {
+        subjects: { algebra: "Algebra", geometry: "Geometry", chemistry: "Chemistry", physics: "Physics" },
+        history: "History", formulas: "Formulas", install: "Home screen", calc: "Calculate",
+        historyTitle: "Calculation History", clearHistory: "Clear history",
+        ratingTitle: "Rate this site", flawsLabel: "What to improve:",
+        flaws: ["Few formulas", "Small buttons", "Translation", "Design", "Mobile UX"],
+        commentPlaceholder: "Comment...", saveRating: "Submit", statsBtn: "Local stats",
+        installTitle: "Add to Home Screen",
+        installIos: "iPhone (Safari): tap Share → Add to Home Screen.",
+        installAndroid: "Android (Chrome): menu ⋮ → Add to Home screen.",
+        visits: "Visits in this browser", avg: "Average rating", err: "Input error or division by 0",
+        formulaList: {
+          quad: { name: "Quadratic equation (D)", fields: ["a", "b", "c"], calc: (v) => {
+            const d = v[1]*v[1] - 4*v[0]*v[2];
+            if (d < 0) return `D = ${d}, no real roots`;
+            return `D = ${d}; x₁ = ${r((-v[1]+Math.sqrt(d))/(2*v[0]))}, x₂ = ${r((-v[1]-Math.sqrt(d))/(2*v[0]))}`;
+          }},
+          sqArea: { name: "Square area (a²)", fields: ["a"], calc: (v) => `S = ${r(v[0]**2)}` },
+          rectArea: { name: "Rectangle area (a·b)", fields: ["a", "b"], calc: (v) => `S = ${r(v[0]*v[1])}` },
+          circleArea: { name: "Circle area (πr²)", fields: ["r"], calc: (v) => `S = ${r(Math.PI * v[0]**2)}` },
+          heron: { name: "Triangle area — Heron (a, b, c)", fields: ["a", "b", "c"], calc: (v) => {
+            const p = (v[0]+v[1]+v[2])/2;
+            const s = Math.sqrt(p*(p-v[0])*(p-v[1])*(p-v[2]));
+            return Number.isNaN(s) ? "Invalid triangle" : `S = ${r(s)}`;
+          }},
+          triHeightArea: { name: "Triangle area (½·a·h)", fields: ["a", "h"], calc: (v) => `S = ${r(0.5*v[0]*v[1])}` },
+          trapArea: { name: "Trapezoid area ((a+b)/2·h)", fields: ["a", "b", "h"], calc: (v) => `S = ${r(((v[0]+v[1])/2)*v[2])}` },
+          pyth: { name: "Pythagorean theorem (c = √(a²+b²))", fields: ["a", "b"], calc: (v) => `c = ${r(Math.hypot(v[0], v[1]))}` },
+          mol: { name: "Amount of substance (n = m / M)", fields: ["m", "M"], calc: (v) => v[1] ? `n = ${r(v[0]/v[1])} mol` : "M ≠ 0" },
+          massFromN: { name: "Mass from moles (m = n · M)", fields: ["n", "M"], calc: (v) => `m = ${r(v[0]*v[1])} g` },
+          weight: { name: "Weight (P = m · g, g=9.81)", fields: ["m_kg"], calc: (v) => `P = ${r(v[0]*9.81)} N` },
+          massConvert: { name: "Mass conversion (g → kg, t)", fields: ["g"], calc: (v) => `${r(v[0]/1000)} kg | ${r(v[0]/1000000)} t` },
+          ohm: { name: "Ohm's law (U = I · R)", fields: ["I", "R"], calc: (v) => `U = ${r(v[0]*v[1])} V` }
+        }
+      },
+      hy: {
+        subjects: { algebra: "Հանրահաշիվ", geometry: "Երկրաչափություն", chemistry: "Քիմիա", physics: "Ֆիզիկա" },
+        history: "Պատմություն", formulas: "Բանաձևեր", install: "Էկրանին", calc: "Հաշվել",
+        historyTitle: "Հաշվարկների պատմություն", clearHistory: "Մաքրել պատմությունը",
+        ratingTitle: "Գնահատել կայքը", flawsLabel: "Ինչ բարելավել․",
+        flaws: ["Քիչ բանաձևեր", "Փոքր կոճակներ", "Թարգմանություն", "Դիզայն", "Հեռախոսով հարմար չէ"],
+        commentPlaceholder: "Մեկնաբանություն...", saveRating: "Ուղարկել", statsBtn: "Տեղական վիճակագրություն",
+        installTitle: "Ավելացնել գլխավոր էկրանին",
+        installIos: "iPhone (Safari). սեղմեք «Կիսվել» → «Ավելացնել գլխավոր էկրանին»։",
+        installAndroid: "Android (Chrome). մենյու ⋮ → «Ավելացնել գլխավոր էկրանին»։",
+        visits: "Այցելություններ այս դիտարկիչում", avg: "Միջին գնահատական", err: "Մուտքագրման սխալ կամ բաժանում 0-ի",
+        formulaList: {
+          quad: { name: "Քառակուսային հավասարում (D)", fields: ["a", "b", "c"], calc: (v) => {
+            const d = v[1]*v[1] - 4*v[0]*v[2];
+            if (d < 0) return `D = ${d}, իրական արմատ չկա`;
+            return `D = ${d}; x₁ = ${r((-v[1]+Math.sqrt(d))/(2*v[0]))}, x₂ = ${r((-v[1]-Math.sqrt(d))/(2*v[0]))}`;
+          }},
+          sqArea: { name: "Քառակուսու մակերես (a²)", fields: ["a"], calc: (v) => `S = ${r(v[0]**2)}` },
+          rectArea: { name: "Ուղղանկյան մակերես (a·b)", fields: ["a", "b"], calc: (v) => `S = ${r(v[0]*v[1])}` },
+          circleArea: { name: "Շրջանի մակերես (πr²)", fields: ["r"], calc: (v) => `S = ${r(Math.PI * v[0]**2)}` },
+          heron: { name: "Եռանկյան մակերես — Հերոն (a, b, c)", fields: ["a", "b", "c"], calc: (v) => {
+            const p = (v[0]+v[1]+v[2])/2;
+            const s = Math.sqrt(p*(p-v[0])*(p-v[1])*(p-v[2]));
+            return Number.isNaN(s) ? "Անհնար եռանկյուն" : `S = ${r(s)}`;
+          }},
+          triHeightArea: { name: "Եռանկյան մակերես (½·a·h)", fields: ["a", "h"], calc: (v) => `S = ${r(0.5*v[0]*v[1])}` },
+          trapArea: { name: "Սեղանի մակերես ((a+b)/2·h)", fields: ["a", "b", "h"], calc: (v) => `S = ${r(((v[0]+v[1])/2)*v[2])}` },
+          pyth: { name: "Պյութագորասի թեորեմ (c = √(a²+b²))", fields: ["a", "b"], calc: (v) => `c = ${r(Math.hypot(v[0], v[1]))}` },
+          mol: { name: "Նյութի քանակ (n = m / M)", fields: ["m", "M"], calc: (v) => v[1] ? `n = ${r(v[0]/v[1])} մոլ` : "M ≠ 0" },
+          massFromN: { name: "Զանգվածը մոլերով (m = n · M)", fields: ["n", "M"], calc: (v) => `m = ${r(v[0]*v[1])} գ` },
+          weight: { name: "Մարմնի կշիռ (P = m · g, g=9.81)", fields: ["m_kg"], calc: (v) => `P = ${r(v[0]*9.81)} Ն` },
+          massConvert: { name: "Զանգվածի փոխարկում (գ → կգ, տ)", fields: ["g"], calc: (v) => `${r(v[0]/1000)} կգ | ${r(v[0]/1000000)} տ` },
+          ohm: { name: "Օհմի օրենք (U = I · R)", fields: ["I", "R"], calc: (v) => `U = ${r(v[0]*v[1])} Վ` }
+        }
+      }
+    };
+
+    const SUBJECT_FORMULAS = {
+      algebra: ["quad"],
+      geometry: ["sqArea", "rectArea", "circleArea", "heron", "triHeightArea", "trapArea", "pyth"],
+      chemistry: ["mol", "massFromN"],
+      physics: ["weight", "massConvert", "ohm"]
+    };
+
+    const KEYS = [
+      "7","8","9","/",
+      "4","5","6","*",
+      "1","2","3","-",
+      "0",".","(",")",
+      "√","^","C","="
+    ];
+
+    let lang = localStorage.getItem("calc_lang") || "ru";
+    let subject = "algebra";
+    let expr = "";
+    let ratingScore = 5;
+    let selectedFlaws = new Set();
+
+    const visits = Number(localStorage.getItem("calc_visits") || 0) + 1;
+    localStorage.setItem("calc_visits", String(visits));
+
+    function r(num) {
+      return Number.isFinite(num) ? Math.round(num * 10000) / 10000 : num;
+    }
+
+    function pushHistory(text) {
+      const list = JSON.parse(localStorage.getItem("calc_history") || "[]");
+      list.unshift({ text, time: new Date().toLocaleTimeString().slice(0, 5) });
+      localStorage.setItem("calc_history", JSON.stringify(list.slice(0, 40)));
+    }
+
+    function evalExpr(raw) {
+      const clean = raw
+        .replace(/√\(/g, "Math.sqrt(")
+        .replace(/√(\d+(\.\d+)?)/g, "Math.sqrt($1)")
+        .replace(/\^/g, "**");
+      const val = Function(`"use strict"; return (${clean});`)();
+      if (typeof val !== "number" || !Number.isFinite(val)) throw new Error("err");
+      return r(val);
+    }
+
+    function renderKeypad() {
+      const box = document.getElementById("keypad");
+      box.innerHTML = "";
+      KEYS.forEach((k) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = k;
+        btn.className = "key" + (k === "=" ? " accent" : (k === "C" ? " brown" : ""));
+        btn.onclick = () => {
+          if (k === "C") { expr = ""; document.getElementById("resultBox").textContent = ""; }
+          else if (k === "=") {
+            try {
+              const res = evalExpr(expr);
+              document.getElementById("resultBox").textContent = "= " + res;
+              pushHistory(`${expr} = ${res}`);
+            } catch {
+              document.getElementById("resultBox").textContent = I18N[lang].err;
+            }
+          } else { expr += k; }
+          document.getElementById("exprBox").textContent = expr || "0";
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderFormulas() {
+      const d = I18N[lang];
+      const select = document.getElementById("formulaSelect");
+      const ids = SUBJECT_FORMULAS[subject];
+      select.innerHTML = ids.map((id) => `<option value="${id}">${d.formulaList[id].name}</option>`).join("");
+      renderFormulaInputs();
+    }
+
+    function renderFormulaInputs() {
+      const d = I18N[lang];
+      const id = document.getElementById("formulaSelect").value;
+      const f = d.formulaList[id];
+      const box = document.getElementById("formulaInputs");
+      box.innerHTML = f.fields.map((name) => `<input type="number" step="any" placeholder="${name}" data-field="${name}" />`).join("");
+      document.getElementById("formulaResult").textContent = "";
+    }
+
+    function renderRatingUI() {
+      const d = I18N[lang];
+      document.getElementById("ratingTitle").textContent = d.ratingTitle;
+      document.getElementById("flawsLabel").textContent = d.flawsLabel;
+      document.getElementById("commentInput").placeholder = d.commentPlaceholder;
+      document.getElementById("saveRatingBtn").textContent = d.saveRating;
+      document.getElementById("toggleStatsBtn").textContent = d.statsBtn;
+
+      const starsBox = document.getElementById("starsBox");
+      starsBox.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "★";
+        b.className = "star-btn" + (i <= ratingScore ? " active" : "");
+        b.onclick = () => { ratingScore = i; renderRatingUI(); };
+        starsBox.appendChild(b);
+      }
+
+      const flawsBox = document.getElementById("flawsBox");
+      flawsBox.innerHTML = "";
+      d.flaws.forEach((flaw) => {
+        const c = document.createElement("button");
+        c.type = "button";
+        c.textContent = flaw;
+        c.className = "chip" + (selectedFlaws.has(flaw) ? " active" : "");
+        c.onclick = () => {
+          if (selectedFlaws.has(flaw)) selectedFlaws.delete(flaw);
+          else selectedFlaws.add(flaw);
+          renderRatingUI();
+        };
+        flawsBox.appendChild(c);
+      });
+    }
+
+    function applyLang() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      localStorage.setItem("calc_lang", lang);
+      const sel = document.getElementById("subjectSelect");
+      sel.innerHTML = Object.entries(d.subjects).map(([k, v]) => `<option value="${k}" ${k === subject ? "selected" : ""}>${v}</option>`).join("");
+      document.getElementById("historyBtn").textContent = d.history;
+      document.getElementById("formulasToggleBtn").textContent = d.formulas;
+      document.getElementById("installBtn").textContent = d.install;
+      document.getElementById("formulaTitle").textContent = d.formulas;
+      document.getElementById("calcFormulaBtn").textContent = d.calc;
+      document.getElementById("historyTitle").textContent = d.historyTitle;
+      document.getElementById("clearHistory").textContent = d.clearHistory;
+      document.getElementById("installTitle").textContent = d.installTitle;
+      document.getElementById("installIos").textContent = d.installIos;
+      document.getElementById("installAndroid").textContent = d.installAndroid;
+      document.getElementById("exprBox").textContent = expr || "0";
+      renderFormulas();
+      renderRatingUI();
+    }
+
+    document.getElementById("langBtn").onclick = () => document.getElementById("langMenu").classList.toggle("open");
+    document.querySelectorAll(".lang-item").forEach((el) => {
+      el.onclick = () => { lang = el.dataset.lang; document.getElementById("langMenu").classList.remove("open"); applyLang(); };
+    });
+    document.getElementById("subjectSelect").onchange = (e) => { subject = e.target.value; renderFormulas(); };
+    document.getElementById("formulasToggleBtn").onclick = () => {
+      const card = document.getElementById("formulaCard");
+      card.hidden = !card.hidden;
+    };
+    document.getElementById("formulaSelect").onchange = renderFormulaInputs;
+    document.getElementById("calcFormulaBtn").onclick = () => {
+      const d = I18N[lang];
+      const id = document.getElementById("formulaSelect").value;
+      const f = d.formulaList[id];
+      const vals = [...document.querySelectorAll("#formulaInputs input")].map((i) => Number(i.value));
+      if (vals.some((v) => Number.isNaN(v))) {
+        document.getElementById("formulaResult").textContent = d.err;
+        return;
+      }
+      const out = f.calc(vals);
+      document.getElementById("formulaResult").textContent = out;
+      pushHistory(`${f.name}: ${out}`);
+    };
+
+    document.getElementById("historyBtn").onclick = () => {
+      const list = JSON.parse(localStorage.getItem("calc_history") || "[]");
+      document.getElementById("historyList").innerHTML = list.length
+        ? list.map((x) => `<div class="history-item"><span class="muted">[${x.time}]</span> ${x.text}</div>`).join("")
+        : `<p class="muted">—</p>`;
+      document.getElementById("historyModal").classList.add("open");
+    };
+    document.getElementById("closeHistory").onclick = () => document.getElementById("historyModal").classList.remove("open");
+    document.getElementById("clearHistory").onclick = () => { localStorage.removeItem("calc_history"); document.getElementById("historyList").innerHTML = ""; };
+
+    document.getElementById("ratingBtn").onclick = () => document.getElementById("ratingModal").classList.add("open");
+    document.getElementById("closeRating").onclick = () => document.getElementById("ratingModal").classList.remove("open");
+    document.getElementById("saveRatingBtn").onclick = () => {
+      const reviews = JSON.parse(localStorage.getItem("calc_reviews") || "[]");
+      reviews.unshift({
+        score: ratingScore,
+        flaws: [...selectedFlaws],
+        comment: document.getElementById("commentInput").value.trim(),
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("calc_reviews", JSON.stringify(reviews));
+      document.getElementById("commentInput").value = "";
+      selectedFlaws.clear();
+      renderRatingUI();
+      document.getElementById("ratingModal").classList.remove("open");
+    };
+    document.getElementById("toggleStatsBtn").onclick = () => {
+      const box = document.getElementById("statsBox");
+      box.hidden = !box.hidden;
+      if (!box.hidden) {
+        const d = I18N[lang];
+        const reviews = JSON.parse(localStorage.getItem("calc_reviews") || "[]");
+        const avg = reviews.length ? r(reviews.reduce((s, x) => s + x.score, 0) / reviews.length) : "—";
+        box.innerHTML = `<p class="muted">${d.visits}: <strong>${visits}</strong> | ${d.avg}: <strong>${avg}</strong></p>` +
+          reviews.map((rv) => `<div class="history-item">★ ${rv.score} ${rv.flaws.length ? "• " + rv.flaws.join(", ") : ""} ${rv.comment ? "— " + rv.comment : ""}</div>`).join("");
+      }
+    };
+
+    document.getElementById("installBtn").onclick = () => document.getElementById("installModal").classList.add("open");
+    document.getElementById("closeInstall").onclick = () => document.getElementById("installModal").classList.remove("open");
+
+    renderKeypad();
+    applyLang();
+  </script>
+</body>
+</html>
